@@ -1,0 +1,7 @@
+Flask==2.3.3
+Flask-CORS==4.0.0
+transformers==4.35.2
+torch==2.5.1
+youtube-transcript-api==0.6.1
+yt-dlp==2023.10.13
+requests==2.31.0
