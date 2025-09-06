@@ -91,10 +91,10 @@ const handleDeleteSummary = async () => {
     await deleteSummary(summaryId, user.uid);
     setSummary(null);
     setSummaryId(null);
-    toast.success('✅ Summary deleted successfully!', { duration: 4000 });
+    toast.success(' Summary deleted successfully!', { duration: 4000 });
   } catch (error) {
     console.error(error);
-    toast.error(error.error || '❌ Failed to delete summary', { duration: 4000 });
+    toast.error(error.error || ' Failed to delete summary', { duration: 4000 });
   }
 };
 
