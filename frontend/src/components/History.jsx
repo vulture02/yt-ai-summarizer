@@ -66,11 +66,11 @@ const formatDate = (dateString) => {
 
   try {
     await deleteSummary(summaryId, user.uid);
-    toast.success('✅ Summary deleted successfully!', { duration: 4000 });
+    toast.success(' Summary deleted successfully!', { duration: 4000 });
     fetchHistory();
   } catch (error) {
     console.error(error);
-    toast.error(error.error || '❌ Failed to delete summary', { duration: 4000 });
+    toast.error(error.error || ' Failed to delete summary', { duration: 4000 });
   }
 };
 
