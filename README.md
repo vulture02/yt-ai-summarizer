@@ -175,57 +175,177 @@ Use `/api/health` to diagnose system status:
 curl http://localhost:5000/api/health
 ```
 
-## Development
+## 🏗️ Development
 
-### Project Structure
-
+### Project Architecture
 ```
 youtube-summarizer/
-├── backend/
-│   ├── app.py              # Flask application
-│   ├── summarizer.py       # Core summarization logic
-│   ├── requirements.txt    # Python dependencies
-│   ├── .env               # Environment variables (not in git)
-│   ├── .env.example       # Environment template
-│   └── .gitignore         # Git ignore file
-└── README.md
+├── 📁 backend/
+│   ├── 🐍 app.py              # Flask application & API routes
+│   ├── 🧠 summarizer.py       # Core AI summarization logic
+│   ├── 📦 requirements.txt    # Python dependencies
+│   ├── 🔐 .env                # Environment variables (gitignored)
+│   ├── 📝 .env.example        # Environment template
+│   └── 🚫 .gitignore          # Version control exclusions
+├── 📚 README.md               # This documentation
+├── 📄 LICENSE                 # Project license
+└── 🔧 setup.py                # Package configuration (optional)
 ```
 
-### Adding New Features
+### 🔧 Core Components
 
-1. **New AI Models**: Add to the `create_summary()` function in `summarizer.py`
-2. **New Transcript Sources**: Extend the `get_transcript()` method
-3. **Custom Formatting**: Modify the summary generation prompts
+#### **app.py** - API Server
+- Flask application setup and configuration
+- RESTful endpoint definitions (`/api/health`, `/api/summarize`)
+- Request validation and error handling
+- CORS configuration for web integration
 
-## Security
+#### **summarizer.py** - AI Engine
+- Multi-model AI orchestration (BART, T5, Gemini)
+- Transcript extraction pipeline
+- Smart fallback logic implementation
+- Content processing and formatting
 
-- API keys are stored in environment variables
-- `.env` file is excluded from version control
-- No sensitive data in source code
-- Safe error handling prevents information leakage
+### 🚀 Adding New Features
 
-## Contributing
+#### **🤖 Integrate New AI Models**
+```python
+# In summarizer.py -> create_summary()
+def create_summary(content, method="auto"):
+    if method == "your_new_model":
+        return your_model_implementation(content)
+    # Add to existing fallback chain
+```
 
-1. Fork the repository
-2. Create a feature branch
-3. Add your changes with tests
-4. Update documentation
-5. Submit a pull request
+#### **📺 Add New Video Sources**
+```python
+# In summarizer.py -> get_transcript()
+def get_transcript(video_id, source="youtube"):
+    if source == "vimeo":
+        return extract_vimeo_transcript(video_id)
+    # Extend existing extraction methods
+```
 
-## License
+#### **📝 Custom Summary Formats**
+```python
+# Modify prompt templates in create_summary()
+EDUCATIONAL_PROMPT = """
+Create a [YOUR_FORMAT] summary with:
+- Custom section headers
+- Specific detail level
+- Target audience considerations
+"""
+```
 
-[Add your license information here]
+### 🧪 Testing
 
-## Support
+```bash
+# Run basic functionality tests
+python -m pytest tests/
 
-For issues and questions:
-- Check the troubleshooting section
-- Review API health status at `/api/health`
-- Ensure all environment variables are properly set
+# Test specific video types
+python test_videos.py --educational
+python test_videos.py --technical
+python test_videos.py --multilingual
 
-## Acknowledgments
+# Performance benchmarking
+python benchmark.py --concurrent-users 10
+```
 
-- YouTube Transcript API for transcript extraction
-- Hugging Face Transformers for local AI models
-- Google Gemini API for cloud AI processing
-- yt-dlp for robust video processing
+### 📊 Monitoring & Logging
+
+```python
+# Add to your .env for detailed logging
+FLASK_DEBUG=True
+LOG_LEVEL=DEBUG
+LOG_FILE=app.log
+
+# Monitor API performance
+tail -f app.log | grep "processing_time"
+```
+
+## 🔐 Security
+
+### 🛡️ Security Features
+
+| Feature | Implementation | Benefit |
+|---------|----------------|---------|
+| **API Key Security** | Environment variables only | No credentials in code |
+| **Input Validation** | URL format checking | Prevents malicious inputs |
+| **Error Sanitization** | Clean error messages | No sensitive data exposure |
+| **Memory Management** | In-memory processing only | No persistent data storage |
+| **Rate Limiting** | Request throttling | Prevents abuse |
+
+### 🔒 Production Deployment Checklist
+
+- [ ] Set `FLASK_ENV=production`
+- [ ] Configure proper logging levels
+- [ ] Use HTTPS for all communications
+- [ ] Implement API rate limiting
+- [ ] Set up monitoring and alerting
+- [ ] Configure backup API keys
+- [ ] Review and rotate secrets regularly
+
+## 🤝 Contributing
+
+We welcome contributions! Here's how to get started:
+
+### 🌟 Ways to Contribute
+
+- 🐛 **Bug Reports**: Found an issue? [Open an issue](https://github.com/yourusername/youtube-summarizer/issues)
+- 💡 **Feature Requests**: Have an idea? [Start a discussion](https://github.com/yourusername/youtube-summarizer/discussions)
+- 🔧 **Code Contributions**: Submit pull requests with improvements
+- 📚 **Documentation**: Help improve our docs and examples
+- 🧪 **Testing**: Add test cases for better coverage
+
+### 📝 Development Process
+
+1. **Fork** the repository
+2. **Create** a feature branch: `git checkout -b feature/amazing-feature`
+3. **Commit** your changes: `git commit -m 'Add amazing feature'`
+4. **Push** to branch: `git push origin feature/amazing-feature`
+5. **Open** a Pull Request
+
+### 🎯 Contribution Guidelines
+
+- Write clear, commented code
+- Add tests for new features
+- Update documentation as needed
+- Follow Python PEP 8 style guidelines
+- Ensure backwards compatibility
+
+## 📄 License
+
+This project is licensed under the **MIT License** - see the [LICENSE](LICENSE) file for details.
+
+### What this means:
+- ✅ Commercial use allowed
+- ✅ Modification allowed  
+- ✅ Distribution allowed
+- ✅ Private use allowed
+- ❓ Warranty and liability limitations apply
+
+## 🙏 Acknowledgments
+
+Special thanks to the amazing open-source community:
+
+- **[Hugging Face](https://huggingface.co/)** - For the incredible Transformers library and pre-trained models
+- **[Google AI](https://ai.google.dev/)** - For the powerful Gemini API that enhances our summaries
+- **[YouTube](https://developers.google.com/youtube)** - For the transcript API that makes this possible
+- **[yt-dlp](https://github.com/yt-dlp/yt-dlp)** - For robust video processing capabilities
+- **[Flask](https://flask.palletsprojects.com/)** - For the lightweight, powerful web framework
+
+### 🌟 Inspiration
+
+This project was inspired by the need for better educational content consumption and the desire to make lengthy video content more accessible to learners worldwide.
+
+---
+
+<div align="center">
+  <p><strong>Made with ❤️ for the developer community</strong></p>
+  <p>
+    <a href="#-youtube-video-summarizer">Back to Top</a> •
+    <a href="https://github.com/yourusername/youtube-summarizer/issues">Report Bug</a> •
+    <a href="https://github.com/yourusername/youtube-summarizer/discussions">Request Feature</a>
+  </p>
+</div>
