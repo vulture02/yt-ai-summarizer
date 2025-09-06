@@ -1,4 +1,4 @@
-# database.py - Updated with ID support and delete functionality
+
 import sqlite3
 from datetime import datetime
 
@@ -18,7 +18,7 @@ def init_db():
     ''')
     conn.commit()
     conn.close()
-    print("✅ Database initialized successfully")
+    print(" Database initialized successfully")
 
 def save_summary(uid, url, title, summary):
     """Save a summary to the database and return the ID"""
@@ -35,7 +35,7 @@ def save_summary(uid, url, title, summary):
     conn.commit()
     conn.close()
     
-    print(f"✅ Summary saved with ID: {summary_id}")
+    print(f" Summary saved with ID: {summary_id}")
     return summary_id
 
 def get_summaries(uid):
@@ -51,7 +51,7 @@ def get_summaries(uid):
     rows = c.fetchall()
     conn.close()
     
-    print(f"📚 Retrieved {len(rows)} summaries for user")
+    print(f" Retrieved {len(rows)} summaries for user")
     return rows
 
 def delete_summary(summary_id, uid):
@@ -69,7 +69,7 @@ def delete_summary(summary_id, uid):
     
     if not result:
         conn.close()
-        print(f"❌ Summary {summary_id} not found or access denied for user")
+        print(f" Summary {summary_id} not found or access denied for user")
         return False
     
     # Delete the summary
@@ -83,10 +83,10 @@ def delete_summary(summary_id, uid):
     conn.close()
     
     if deleted_count > 0:
-        print(f"✅ Summary {summary_id} deleted successfully")
+        print(f" Summary {summary_id} deleted successfully")
         return True
     else:
-        print(f"❌ Failed to delete summary {summary_id}")
+        print(f" Failed to delete summary {summary_id}")
         return False
 
 def get_summary_stats(uid):
