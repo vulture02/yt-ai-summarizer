@@ -1,128 +1,231 @@
-🎥 YouTube Video Summarizer
+# YouTube Video Summarizer
 
-An AI-powered web app that generates summaries of YouTube videos in seconds using Firebase authentication, Hugging Face models, and a React frontend.
+A comprehensive YouTube video summarization tool that extracts transcripts and generates detailed, sectioned summaries using multiple AI models including local BART/T5 and Google Gemini API.
 
-🚀 Features
+## Features
 
-🔑 Authentication with Firebase (Google login / Email login).
+- 🎯 **Multi-Source Transcript Extraction**: Fetches transcripts from YouTube API, auto-generated captions, and yt-dlp
+- 🤖 **Dual AI Integration**: Uses local BART/T5 models with Google Gemini API fallback for enhanced reliability
+- 📊 **Sectioned Summaries**: Creates educational-style summaries with clear section headers and detailed explanations
+- 🔄 **Smart Fallback System**: Automatically switches between transcript sources and AI providers for maximum success
+- 🔒 **Secure API Key Management**: Environment variable configuration for API keys
+- 📈 **Comprehensive Error Handling**: Robust error management with multiple extraction methods
 
-🎬 Paste YouTube URL → get instant AI-powered summary.
+## Technology Stack
 
-💾 Save summaries to your personal history.
+- **Backend**: Python Flask
+- **AI Models**: 
+  - Local: BART, T5 (Transformers)
+  - Cloud: Google Gemini API
+- **Video Processing**: yt-dlp, youtube-transcript-api
+- **Environment Management**: python-dotenv
 
-🗑 Delete summaries anytime (with confirmation + toast message).
+## Installation
 
-📜 History Page → see all your past summaries.
+### Prerequisites
 
-🎨 Modern UI/UX with TailwindCSS + animations.
+- Python 3.8 or higher
+- pip package manager
+- Google Gemini API key
 
-📋 One-click copy summary to clipboard.
+### Setup Instructions
 
-⚡ Powered by Hugging Face models for better summarization.
+1. **Clone the Repository**
+   ```bash
+   git clone <your-repository-url>
+   cd youtube-summarizer
+   ```
 
-🛠️ Tech Stack
+2. **Create Virtual Environment**
+   ```bash
+   python -m venv venv
+   source venv/bin/activate  # On Windows: venv\Scripts\activate
+   ```
 
-Frontend → React + Vite + TailwindCSS
+3. **Install Dependencies**
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-Authentication → Firebase Auth
+4. **Environment Configuration**
+   ```bash
+   # Copy the example environment file
+   cp .env.example .env
+   
+   # Edit .env and add your Gemini API key
+   GEMINI_API_KEY=your-gemini-api-key-here
+   ```
 
-Database → Firebase Firestore
+5. **Start the Application**
+   ```bash
+   python app.py
+   ```
 
-Backend (API) → Node.js + Express (handles Hugging Face summarization + history saving)
+The server will start on `http://localhost:5000`
 
-AI Models → Hugging Face Transformers (e.g., facebook/bart-large-cnn, google/pegasus-xsum)
+## API Endpoints
 
-UI Components → Lucide Icons
- + Toasts (react-hot-toast)
+### Health Check
+```http
+GET /api/health
+```
+Returns the status of all services and API configurations.
 
-📂 Project Structure
+### Summarize Video
+```http
+POST /api/summarize
+Content-Type: application/json
+
+{
+  "url": "https://www.youtube.com/watch?v=VIDEO_ID"
+}
+```
+
+**Response:**
+```json
+{
+  "title": "Video Title",
+  "summary": "Comprehensive sectioned summary...",
+  "method": "transcript_local|transcript_gemini|description_gemini",
+  "ai_provider": "local|gemini",
+  "message": "Summary creation method description"
+}
+```
+
+## How It Works
+
+### Smart Processing Pipeline
+
+1. **Transcript Extraction (Priority Order)**:
+   - Direct YouTube API transcript
+   - Auto-generated captions
+   - yt-dlp subtitle extraction
+   - Manual subtitle file parsing
+
+2. **AI Processing (Fallback System)**:
+   - **Local Models First**: BART/T5 for fast, free processing
+   - **Gemini Fallback**: When local models fail or for enhanced quality
+   - **Description Analysis**: When transcripts aren't available
+   - **Title-based Generation**: As a last resort
+
+3. **Summary Generation**:
+   - Creates educational-style sections
+   - Detailed explanations for each topic
+   - Comprehensive coverage of all content
+   - Structured format with clear headers
+
+### Example Output Format
+
+```
+Introduction to Python Course
+The instructor introduces themselves as Mosh and outlines their role in teaching a comprehensive Python course. The course aims to cover all essential concepts needed to begin programming in Python...
+
+Installing Python and Development Environment  
+Mosh instructs viewers to download Python by visiting python.org and navigating to the downloads section. He guides users through the installation process...
+
+Creating Your First Python Program
+Mosh leads viewers in creating their first Python program, which involves printing their name to the terminal...
+```
+
+## Configuration
+
+### Environment Variables (.env)
+
+```env
+# Required
+GEMINI_API_KEY=your-gemini-api-key-here
+
+# Optional Flask Configuration
+FLASK_ENV=development
+FLASK_DEBUG=True
+```
+
+### Model Parameters
+
+The system automatically optimizes parameters based on content:
+- **Max Length**: Up to 1024 tokens for comprehensive summaries
+- **Min Length**: 400 tokens for substantial detail
+- **Section Size**: 1500 characters for logical content division
+- **Overlap**: 200 characters to maintain context
+
+## Troubleshooting
+
+### Common Issues
+
+1. **"No element found" XML parsing errors**
+   - The system automatically handles these with multiple fallback methods
+   - Gemini API provides additional reliability
+
+2. **API Rate Limiting**
+   - Built-in rate limiting and retry logic
+   - Smart delays between requests
+
+3. **Missing Transcripts**
+   - Multiple extraction methods ensure maximum coverage
+   - Gemini can generate summaries from titles and descriptions
+
+4. **Model Loading Issues**
+   - Automatic fallback to Gemini API if local models fail
+   - Clear error messages for debugging
+
+### Health Check Endpoint
+
+Use `/api/health` to diagnose system status:
+```bash
+curl http://localhost:5000/api/health
+```
+
+## Development
+
+### Project Structure
+
+```
 youtube-summarizer/
-│
-├── src/
-│   ├── components/     # React components
-│   │   ├── Dashboard.jsx
-│   │   ├── History.jsx
-│   │   ├── LoadingSpinner.jsx
-│   │   └── ...
-│   ├── services/
-│   │   └── api.js      # API calls (summarize, delete, history)
-│   ├── firebase.js     # Firebase config
-│   ├── App.jsx         # Routes
-│   └── main.jsx
-│
-├── .env.local          # Environment variables (ignored by Git)
-├── package.json
+├── backend/
+│   ├── app.py              # Flask application
+│   ├── summarizer.py       # Core summarization logic
+│   ├── requirements.txt    # Python dependencies
+│   ├── .env               # Environment variables (not in git)
+│   ├── .env.example       # Environment template
+│   └── .gitignore         # Git ignore file
 └── README.md
+```
 
-⚙️ Setup & Installation
-1️⃣ Clone the Repo
-git clone https://github.com/your-username/youtube-summarizer.git
-cd youtube-summarizer
+### Adding New Features
 
-2️⃣ Install Dependencies
-npm install
+1. **New AI Models**: Add to the `create_summary()` function in `summarizer.py`
+2. **New Transcript Sources**: Extend the `get_transcript()` method
+3. **Custom Formatting**: Modify the summary generation prompts
 
-3️⃣ Setup Firebase
+## Security
 
-Go to Firebase Console
-.
+- API keys are stored in environment variables
+- `.env` file is excluded from version control
+- No sensitive data in source code
+- Safe error handling prevents information leakage
 
-Create a new project.
+## Contributing
 
-Enable Authentication (Google / Email).
+1. Fork the repository
+2. Create a feature branch
+3. Add your changes with tests
+4. Update documentation
+5. Submit a pull request
 
-Enable Firestore Database.
+## License
 
-Get your Firebase config (apiKey, authDomain, etc).
+[Add your license information here]
 
-Create a file .env.local in your root folder:
+## Support
 
-VITE_FIREBASE_API_KEY=your-firebase-api-key
-VITE_FIREBASE_AUTH_DOMAIN=your-project.firebaseapp.com
-VITE_FIREBASE_PROJECT_ID=your-project-id
-VITE_FIREBASE_STORAGE_BUCKET=your-project.appspot.com
-VITE_FIREBASE_MESSAGING_SENDER_ID=your-sender-id
-VITE_FIREBASE_APP_ID=your-app-id
-VITE_FIREBASE_MEASUREMENT_ID=your-measurement-id
-VITE_API_BASE_URL=http://localhost:5000/api
+For issues and questions:
+- Check the troubleshooting section
+- Review API health status at `/api/health`
+- Ensure all environment variables are properly set
 
-4️⃣ Backend (Optional if API is separate)
+## Acknowledgments
 
-Go into server/ folder (if included) → install & run Express server:
-
-cd server
-npm install
-npm run dev
-
-
-This server handles Hugging Face summarization + DB updates.
-
-5️⃣ Start Frontend
-npm run dev
-
-
-App will run at 👉 http://localhost:5173
-
-🎯 Usage
-
-Login using Firebase (Google/email).
-
-Paste a YouTube URL into the input box.
-
-Click Get Summary → wait a few seconds.
-
-Copy, save, or delete the summary.
-
-Check your History Page for past summaries.
-
-🧠 Hugging Face Models
-
-By default, the backend uses:
-
-facebook/bart-large-cnn
- → long-form summaries.
-
-google/pegasus-xsum
- → shorter summaries.
-
-You can swap models in the backend easily.
+- YouTube Transcript API for transcript extraction
+- Hugging Face Transformers for local AI models
+- Google Gemini API for cloud AI processing
+- yt-dlp for robust video processing
