@@ -1,4 +1,4 @@
-# summarizer.py - With Gemini API Fallback Integration (Environment Variables)
+
 from youtube_transcript_api import YouTubeTranscriptApi, TranscriptsDisabled, NoTranscriptFound
 from transformers import pipeline
 import re
@@ -10,30 +10,30 @@ import json
 import os
 from dotenv import load_dotenv
 
-# Load environment variables
+
 load_dotenv()
 
-# Gemini API Configuration from environment variables
+
 GEMINI_API_KEY = os.getenv('GEMINI_API_KEY')
 GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-latest:generateContent"
 
 if not GEMINI_API_KEY:
-    print("⚠️ Warning: GEMINI_API_KEY not found in environment variables")
+    print(" Warning: GEMINI_API_KEY not found in environment variables")
     print("   Add GEMINI_API_KEY to your .env file")
 else:
-    print(f"✅ Gemini API key loaded: {GEMINI_API_KEY[:20]}...")
+    print(f" Gemini API key loaded: {GEMINI_API_KEY[:20]}...")
 
-# Load local summarization model
+
 try:
     summarizer = pipeline("summarization", model="facebook/bart-large-cnn", device=-1)
-    print("✅ BART model loaded successfully")
+    print(" BART model loaded successfully")
 except Exception as e:
-    print(f"❌ Error loading BART model: {e}")
+    print(f" Error loading BART model: {e}")
     try:
         summarizer = pipeline("summarization", model="t5-base")
-        print("✅ T5 model loaded as fallback")
+        print(" T5 model loaded as fallback")
     except Exception as e2:
-        print(f"❌ Both local models failed: {e2}")
+        print(f" Both local models failed: {e2}")
         summarizer = None
 
 def get_video_id_from_url(url):
@@ -52,7 +52,7 @@ def get_video_id_from_url(url):
 def summarize_with_gemini(text, title, detail_level="comprehensive"):
     """Use Gemini API for summarization when local models fail"""
     
-    print(f"🤖 Using Gemini API for summarization...")
+    print(f" Using Gemini API for summarization...")
     
     # Create detailed prompt for comprehensive summarization
     if detail_level == "comprehensive":
@@ -110,57 +110,57 @@ Please provide a comprehensive summary that covers all main points in detail."""
             
             if 'candidates' in result and len(result['candidates']) > 0:
                 content = result['candidates'][0]['content']['parts'][0]['text']
-                print(f"✅ Gemini API success: {len(content)} characters")
+                print(f" Gemini API success: {len(content)} characters")
                 return content
             else:
-                print("❌ Gemini API returned no content")
+                print(" Gemini API returned no content")
                 return None
         else:
-            print(f"❌ Gemini API error: {response.status_code} - {response.text}")
+            print(f" Gemini API error: {response.status_code} - {response.text}")
             return None
             
     except Exception as e:
-        print(f"❌ Gemini API exception: {str(e)}")
+        print(f" Gemini API exception: {str(e)}")
         return None
 
 def get_transcript_robust(video_id):
     """Robust transcript fetching with multiple methods"""
     
-    print(f"🔍 Attempting transcript fetch for: {video_id}")
+    print(f" Attempting transcript fetch for: {video_id}")
     
     # Method 1: Direct English transcript
     try:
-        print("🎯 Trying direct English transcript...")
+        print(" Trying direct English transcript...")
         transcript_list = YouTubeTranscriptApi.get_transcript(video_id, languages=['en'])
         transcript_text = " ".join([entry['text'] for entry in transcript_list])
         
         if len(transcript_text) > 100:
-            print(f"✅ SUCCESS: Direct English - {len(transcript_text)} chars")
+            print(f" SUCCESS: Direct English - {len(transcript_text)} chars")
             return transcript_text
             
     except Exception as e:
-        print(f"❌ Direct English failed: {str(e)[:100]}...")
+        print(f" Direct English failed: {str(e)[:100]}...")
     
     # Method 2: Auto-generated captions
     try:
         time.sleep(1)
-        print("🎯 Trying auto-generated captions...")
+        print(" Trying auto-generated captions...")
         transcript_list = YouTubeTranscriptApi.get_transcript(video_id)
         transcript_text = " ".join([entry['text'] for entry in transcript_list])
         
         if len(transcript_text) > 100:
-            print(f"✅ SUCCESS: Auto-generated - {len(transcript_text)} chars")
+            print(f" SUCCESS: Auto-generated - {len(transcript_text)} chars")
             return transcript_text
             
     except Exception as e:
-        print(f"❌ Auto-generated failed: {str(e)[:100]}...")
+        print(f" Auto-generated failed: {str(e)[:100]}...")
     
     # Method 3: yt-dlp subtitle extraction
     try:
-        print("🎯 Trying yt-dlp caption extraction...")
+        print(" Trying yt-dlp caption extraction...")
         return extract_captions_ytdlp(video_id)
     except Exception as e:
-        print(f"❌ yt-dlp failed: {str(e)[:100]}...")
+        print(f" yt-dlp failed: {str(e)[:100]}...")
     
     return None
 
@@ -188,7 +188,7 @@ def extract_captions_ytdlp(video_id):
                         subtitle_url = info['subtitles'][lang][0]['url']
                         text = parse_subtitle_file(subtitle_url)
                         if text and len(text) > 200:
-                            print(f"✅ Extracted manual subtitles: {len(text)} chars")
+                            print(f" Extracted manual subtitles: {len(text)} chars")
                             return text
             
             # Try automatic captions
@@ -198,13 +198,13 @@ def extract_captions_ytdlp(video_id):
                         subtitle_url = info['automatic_captions'][lang][0]['url']
                         text = parse_subtitle_file(subtitle_url)
                         if text and len(text) > 200:
-                            print(f"✅ Extracted auto captions: {len(text)} chars")
+                            print(f" Extracted auto captions: {len(text)} chars")
                             return text
         
         return None
         
     except Exception as e:
-        print(f"❌ yt-dlp extraction error: {e}")
+        print(f" yt-dlp extraction error: {e}")
         return None
 
 def parse_subtitle_file(subtitle_url):
@@ -237,7 +237,7 @@ def parse_subtitle_file(subtitle_url):
         return " ".join(text_lines)
         
     except Exception as e:
-        print(f"❌ Subtitle parsing error: {e}")
+        print(f" Subtitle parsing error: {e}")
         return None
 
 def get_video_metadata_enhanced(url):
@@ -288,7 +288,7 @@ def smart_summarize_with_fallback(text, title, method="local"):
         min_len = max(min_len, 50)
         min_len = min(min_len, max_len - 50)
         
-        print(f"📊 Local model: {word_count} words → max={max_len}, min={min_len}")
+        print(f" Local model: {word_count} words → max={max_len}, min={min_len}")
         
         result = summarizer(
             text,
@@ -301,12 +301,12 @@ def smart_summarize_with_fallback(text, title, method="local"):
         )
         
         local_summary = result[0]['summary_text']
-        print(f"✅ Local model success: {len(local_summary)} chars")
+        print(f" Local model success: {len(local_summary)} chars")
         return local_summary, "local"
         
     except Exception as e:
-        print(f"❌ Local model failed: {e}")
-        print("🔄 Falling back to Gemini API...")
+        print(f" Local model failed: {e}")
+        print(" Falling back to Gemini API...")
         
         gemini_summary = summarize_with_gemini(text, title, "comprehensive")
         if gemini_summary:
@@ -321,7 +321,7 @@ def create_comprehensive_summary_with_gemini_fallback(content, title, content_ty
         return f"Insufficient {content_type} content for analysis.", "insufficient"
     
     word_count = len(content.split())
-    print(f"📝 Creating summary from {word_count} word {content_type}")
+    print(f" Creating summary from {word_count} word {content_type}")
     
     # For very long content, chunk and process
     if word_count > 3000:
@@ -366,7 +366,7 @@ def process_long_content_with_fallback(content, title, content_type):
         if end >= len(words):
             break
     
-    print(f"📦 Processing {len(chunks)} chunks")
+    print(f" Processing {len(chunks)} chunks")
     
     # Try processing first few chunks locally, then fallback to Gemini for final summary
     chunk_summaries = []
@@ -377,16 +377,16 @@ def process_long_content_with_fallback(content, title, content_type):
             summary, method = smart_summarize_with_fallback(chunk, f"{title} - Part {i+1}")
             if method != "failed":
                 chunk_summaries.append(summary)
-                print(f"✅ Chunk {i+1} processed with {method}")
+                print(f" Chunk {i+1} processed with {method}")
             else:
                 local_failures += 1
         except Exception as e:
-            print(f"❌ Chunk {i+1} error: {e}")
+            print(f" Chunk {i+1} error: {e}")
             local_failures += 1
     
     if not chunk_summaries:
         # If all local processing failed, use Gemini for the entire content
-        print("🔄 All local processing failed, using Gemini for full content...")
+        print(" All local processing failed, using Gemini for full content...")
         return summarize_with_gemini(content[:15000], title, "comprehensive"), "gemini_full"  # Limit to ~15k chars
     
     # Combine chunk summaries
@@ -394,7 +394,7 @@ def process_long_content_with_fallback(content, title, content_type):
     
     # Use Gemini for final comprehensive summary if we have substantial content
     if len(combined) > 1000:
-        print("🤖 Using Gemini for final comprehensive summary...")
+        print(" Using Gemini for final comprehensive summary...")
         final_summary = summarize_with_gemini(combined, title, "comprehensive")
         if final_summary:
             return final_summary, "gemini_final"
@@ -409,13 +409,13 @@ def summarize_video_content(video_id, url):
     metadata = get_video_metadata_enhanced(url)
     title = metadata['title'] if metadata else "Unknown Video"
     
-    print(f"🎥 Processing with Gemini fallback: {title}")
+    print(f" Processing with Gemini fallback: {title}")
     
     # Try to get transcript
     transcript = get_transcript_robust(video_id)
     
     if transcript and len(transcript) > 300:
-        print("📝 Creating comprehensive summary from transcript...")
+        print(" Creating comprehensive summary from transcript...")
         summary, method = create_comprehensive_summary_with_gemini_fallback(transcript, title, "transcript")
         
         return {
@@ -436,7 +436,7 @@ def summarize_video_content(video_id, url):
         cleaned = cleaned.strip()
         
         if len(cleaned) > 300:
-            print("📋 Creating summary from description with Gemini fallback...")
+            print(" Creating summary from description with Gemini fallback...")
             summary, method = create_comprehensive_summary_with_gemini_fallback(cleaned, title, "description")
             
             # Add context note
@@ -451,7 +451,7 @@ def summarize_video_content(video_id, url):
             }
     
     # Final fallback - use Gemini to generate summary from title and any available info
-    print("🤖 Using Gemini for title-based content generation...")
+    print(" Using Gemini for title-based content generation...")
     title_prompt = f"Based on the video title '{title}', provide a comprehensive educational overview of what this content likely covers, structured as detailed course material with sections and thorough explanations."
     
     gemini_summary = summarize_with_gemini(title_prompt, title, "comprehensive")
